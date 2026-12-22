@@ -1,0 +1,64 @@
+{
+  "manifest_version": 3,
+  "name": "Better Chess",
+  "version": "2.20.0",
+  "description": "Grades every move (Brilliant, Great, Best, Mistake, Blunder...) on lichess and chess.com once your game is over, with an eval bar. Runs Stockfish locally.",
+  "permissions": [
+    "offscreen",
+    "storage",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "https://lichess.org/*",
+    "https://www.chess.com/*",
+    "https://images.chesscomfiles.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://lichess.org/*",
+        "https://www.chess.com/*"
+      ],
+      "js": [
+        "sound-main.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://lichess.org/*",
+        "https://www.chess.com/*"
+      ],
+      "js": [
+        "focus.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://lichess.org/*",
+        "https://www.chess.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Better Chess"
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}

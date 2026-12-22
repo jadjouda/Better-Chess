@@ -1,0 +1,69 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <header>
+    <div class="logo" id="logo"></div>
+    <div class="title">
+      <h1>Better Chess</h1>
+    </div>
+  </header>
+
+  <div class="status" id="status"><i></i><span>Checking this tab…</span></div>
+
+  <section class="top">
+    <div class="rows">
+      <div class="row" title="Which move sounds to play on both sites. Default keeps each site's own."><span class="ri"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#c9c4bd"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#c9c4bd" stroke-width="2" stroke-linecap="round"/></svg></span><span class="rt">Sounds</span>
+        <span class="pills" id="soundSeg"><button data-v="">Default</button><button data-v="chesscom">Chess.com</button><button data-v="lichess">Lichess</button></span></div>
+    </div>
+  </section>
+
+  <section class="group review">
+    <div class="rows">
+      <div class="row frow"><span class="ri" data-icon="brilliant"></span><span class="rt">Game Review</span>
+        <button class="more" id="reviewMore" title="Choose what Game Review shows">Edit <span class="chev">›</span></button>
+        <label class="switch"><input type="checkbox" id="enabled"><span></span></label></div>
+      <div class="focus-list glist" id="reviewList" hidden>
+        <div class="fsep">Engine strength</div>
+        <div class="seg sm" id="depthSeg">
+          <button data-v="12"><b>Fast</b><small>depth 12</small></button>
+          <button data-v="16"><b>Balanced</b><small>depth 16</small></button>
+          <button data-v="20"><b>Deep</b><small>depth 20</small></button>
+        </div>
+        <div class="fsep">On the board</div>
+        <label class="frow"><span class="ft">Grade icons</span><span class="switch sm"><input type="checkbox" id="gradeIcons"><span></span></span></label>
+        <label class="frow"><span class="ft">Best-move arrow</span><span class="switch sm"><input type="checkbox" id="bestArrow"><span></span></span></label>
+        <div class="frow" title="Auto turns on chess.com's own eval bar and adds one wherever a site has none."><span class="ft">Eval bar</span>
+          <span class="pills" id="evalSeg"><button data-v="auto">Auto</button><button data-v="always">Always</button><button data-v="off">Off</button></span></div>
+        <div class="frow"><span class="ft">Review panel</span>
+          <span class="pills" id="panelSeg" title="Sidebar puts it in place of the site's move list"><button data-v="float">Float</button><button data-v="dock">Sidebar</button><button data-v="off">Off</button></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="group focus">
+    <div class="rows">
+      <div class="row frow"><span class="ri"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#26c2a3" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="#26c2a3"/></svg></span><span class="rt">Focus mode Chess.com<small>(recommended)</small></span>
+        <button class="more" id="focusMore-chesscom" title="Choose what to hide on Chess.com">Edit <span class="chev">›</span></button>
+        <label class="switch"><input type="checkbox" id="focus-chesscom"><span></span></label></div>
+      <div class="focus-list" id="focusList-chesscom" hidden></div>
+    </div>
+  </section>
+
+  <section class="group focus">
+    <div class="rows">
+      <div class="row frow"><span class="ri"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#26c2a3" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="#26c2a3"/></svg></span><span class="rt">Focus mode Lichess<small>(recommended)</small></span>
+        <button class="more" id="focusMore-lichess" title="Choose what to hide on Lichess">Edit <span class="chev">›</span></button>
+        <label class="switch"><input type="checkbox" id="focus-lichess"><span></span></label></div>
+      <div class="focus-list" id="focusList-lichess" hidden></div>
+    </div>
+  </section>
+
+  <a class="support" id="support" href="#" target="_blank" rel="noopener">
+    <span class="cup">☕</span>
+    <span><b>Buy me a coffee</b><small>Free forever. Tips keep it going.</small></span>
+    <span class="go">›</span>
+  </a>
+
+  <footer><span id="ver"></span></footer>
+  <script src="popup.js"></script>
+</body></html>
