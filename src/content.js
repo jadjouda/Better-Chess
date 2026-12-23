@@ -561,21 +561,22 @@ function renderPanel(curPly, ctx) {
       const missed = r.cls === 'miss';
       const lineFen = missed ? fenBefore : ctx.fen;
       const pv = evalFor(lineFen)?.lines?.[0]?.pv || [];
+      const mateIn = missed ? 0 : allowedMate(ctx.fen, r.color);
       if (pv.length) {
         const ex = explainLine(lineFen, pv, r.color, missed ? null : fenBefore, missed ? -1 : 1);
         var mine = isMine(r.color);
         // only when material changes hands or there's a mate: an eval swing alone is hard to show
-        const real = ex && (ex.mate || (missed ? ex.net <= -1 : ex.net >= 1));
+        const real = ex && (ex.mate || (!mateIn && (missed ? ex.net <= -1 : ex.net >= 1)));
         why = real ? explainHtml(ex, missed ? 'missed' : 'punish', null, mine) : '';
         if (real) {
           const k = TACTIC_KIND(tacticName(lineFen, ex.sans, missed ? (r.color === 'w' ? 'b' : 'w') : r.color));
-          why = setHead(why, shortHead(ex, missed, mine, k));
+          why = setHead(why, mateIn ? ALLOWS_MATE(mateIn) : shortHead(ex, missed, mine, k));
         }
         lineData = real ? { fen: lineFen, at: ctx.fen, moves: ex.sans, me: r.color, to: r.to, kind: missed ? 'missed' : 'punish',
           result: ex.mate ? 'Checkmate' : lostText(ex, missed, mine) } : null;
       } else lineData = null;
       // the best move won material that this move lets slip (e.g. Bxc4 was winning a knight)
-      if (!lineData && !missed && fenBefore && r.bestUci && ['mistake', 'blunder'].includes(r.cls)) {
+      if (!lineData && !missed && !mateIn && fenBefore && r.bestUci && ['mistake', 'blunder'].includes(r.cls)) {
         const bpv = evalFor(fenBefore)?.lines?.[0]?.pv || [r.bestUci];
         const ex2 = explainLine(fenBefore, bpv[0] === r.bestUci ? bpv : [r.bestUci], r.color, null, -1);
         if (ex2 && (ex2.mate || ex2.net <= -1)) {
@@ -590,7 +591,7 @@ function renderPanel(curPly, ctx) {
       }
       // no material or mate: maybe a simple principle explains it (development, centre, castling…).
       // Only for the smaller slips: a blunder always has a concrete reason, never "develop a piece".
-      if (!lineData && fenBefore && r.bestUci && ['inaccuracy', 'mistake'].includes(r.cls)) {
+      if (!lineData && !mateIn && fenBefore && r.bestUci && ['inaccuracy', 'mistake'].includes(r.cls)) {
         const pr = explainPrinciple(fenBefore, r.from + r.to + (r.promotion || ''), r.bestUci, r.color);
         if (pr) {
           if (!isMine(r.color)) { pr.text = neutral(pr.text); pr.pill = neutral(pr.pill); }
@@ -611,7 +612,7 @@ function renderPanel(curPly, ctx) {
           lineData = { fen: fenBefore, at: ctx.fen, moves: sans, me: r.color, to: r.to, kind: 'missed', result: mine2 ? 'This was winning for you' : 'This was winning' };
         }
       }
-      if (!lineData && r.cls === 'blunder' && !missed && pv.length >= 2) {
+      if (!lineData && (r.cls === 'blunder' || mateIn) && !missed && pv.length >= 2) {
         let c; try { c = new Chess(ctx.fen); } catch {}
         const sans = [];
         for (const u of pv.slice(0, 6)) { let m; try { m = c?.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }); } catch {} if (!m) break; sans.push({ san: m.san, uci: u, color: m.color }); }
@@ -621,12 +622,13 @@ function renderPanel(curPly, ctx) {
             .replace(/Their best reply[^:]*:/, mine2 ? 'After this, your opponent takes over:' : 'After this, the other side takes over:');
           const k = TACTIC_KIND(tacticName(ctx.fen, sans, r.color));
           const L = { fork: 'fork', pin: 'pin', skewer: 'skewer', disc: 'discovered attack', backrank: 'back-rank attack' };
-          if (k) why = setHead(why, mine2 ? `You walk into a ${L[k]}.` : `This walks into a ${L[k]}.`);
+          if (mateIn) why = setHead(why, ALLOWS_MATE(mateIn));
+          else if (k) why = setHead(why, mine2 ? `You walk into a ${L[k]}.` : `This walks into a ${L[k]}.`);
           else {
             const sr = strategicReason(fenBefore, r.from + r.to + (r.promotion || ''), ctx.fen, sans, r.color);
             if (sr) why = setHead(why, mine2 ? sr : neutral(sr).replace(/\bThey walk\b/, 'This walks').replace(/\bTheir pawn\b/, 'The other pawn'));
           }
-          lineData = { fen: ctx.fen, at: ctx.fen, moves: sans, me: r.color, to: r.to, kind: 'punish', result: mine2 ? 'Your opponent takes over' : 'The game turns' };
+          lineData = { fen: ctx.fen, at: ctx.fen, moves: sans, me: r.color, to: r.to, kind: 'punish', result: mateIn ? 'Checkmate is forced' : mine2 ? 'Your opponent takes over' : 'The game turns' };
         }
       }
     } else lineData = null;
@@ -1207,6 +1209,13 @@ function strategicReason(fenBefore, playedUci, fen, sans, victim) {
     }
   } catch {}
   return null;
+}
+// Headline for a move that lets the other side force checkmate, whoever played it.
+const ALLOWS_MATE = n => `This allows mate in ${n}.`;
+// Moves until `color` gets mated by force in `fen` (0 if there's no forced mate).
+function allowedMate(fen, color) {
+  const m = evalFor(fen)?.lines?.[0]?.score?.mate || 0;
+  return (color === 'w' ? m < 0 : m > 0) ? Math.abs(m) : 0;
 }
 // Short headline: "You get forked: you lose a rook." / "Fork: a rook is lost."
 const TACTIC_KIND = t => !t ? null : /back-rank/.test(t) ? 'backrank' : /forks/.test(t) ? 'fork' : /pins/.test(t) ? 'pin'
