@@ -1,5 +1,5 @@
 import { Chess } from 'chess.js';
-import { CLASSES, ORDER, classifyMove, toWhitePov, terminalEval, summarize, whiteWin, gameRating } from './classify.js';
+import { CLASSES, ORDER, classifyMove, hangingMap, toWhitePov, terminalEval, summarize, whiteWin, gameRating } from './classify.js';
 import { lichess, chesscom } from './sites.js';
 import { iconSvg } from './icons.js';
 
@@ -1016,6 +1016,13 @@ DIRS.q = [...DIRS.b, ...DIRS.r];
 const sqName = (f, r) => String.fromCharCode(97 + f) + (r + 1);
 const PNAME = t => (t === 'k' ? 'king' : NAME[t]);
 const listNames = ts => { const n = ts.map(PNAME); return n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n.at(-1) : n[0]; };
+// A double attack is only a fork if it wins something: the attacker can't simply be taken,
+// and it goes on to capture one of the pieces it attacked. `c` is the position after `mv`.
+function forkWins(c, mv, targets, rest, att) {
+  if (hangingMap(c.fen(), att)[mv.to]) return false;
+  const next = rest.find(st => st.color === att && st.uci.slice(0, 2) === mv.to);
+  return !!next && targets.some(p => p.type !== 'k' && p.square === next.uci.slice(2, 4));
+}
 // `victim` is the side the tactic is played against. Returns a sentence or null.
 function tacticName(fen, sans, victim) {
   let c; try { c = new Chess(fen); } catch { return null; }
@@ -1046,12 +1053,13 @@ function tacticName(fen, sans, victim) {
       const defended = c.attackers(p.square, victim).length > 0;
       if (p.type === 'k' || (VAL[p.type] >= 3 && (!defended || VAL[p.type] > (VAL[mv.piece] || 0)))) targets.push(p);
     }
-    if (targets.length >= 2) {
+    const doubleAttack = targets.length >= 2;
+    if (doubleAttack && forkWins(c, mv, targets, sans.slice(i + 1), att)) {
       const named = targets.sort((a, b) => (b.type === 'k' ? 99 : VAL[b.type]) - (a.type === 'k' ? 99 : VAL[a.type])).slice(0, 2).map(p => p.type);
       return `${mv.san} forks your ${listNames(named)}`;
     }
     // pin / skewer along the line of a sliding piece
-    if (DIRS[mv.piece]) {
+    if (DIRS[mv.piece] && !doubleAttack) {
       const f0 = mv.to.charCodeAt(0) - 97, r0 = +mv.to[1] - 1;
       for (const [df, dr] of DIRS[mv.piece]) {
         let f = f0 + df, r = r0 + dr, first = null;
