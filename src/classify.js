@@ -147,7 +147,10 @@ function obviousCapture(fenBefore, move, prevMove) {
   if (!move.captured) return false;
   if (prevMove && prevMove.captured && prevMove.to === move.to) return true;
   const opp = move.color === 'w' ? 'b' : 'w';
-  const loose = hangingMap(fenBefore.replace(/ [wb] /, ` ${opp} `), opp);
+  // give the other side the move; its en-passant square would be illegal then, so clear it
+  const f = fenBefore.split(' ');
+  f[1] = opp; f[3] = '-';
+  const loose = hangingMap(f.join(' '), opp);
   return (loose[move.to] || 0) >= 2;
 }
 

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Better Chess",
-  "version": "2.20.2",
+  "version": "2.20.3",
   "description": "Grades every move (Brilliant, Great, Best, Mistake, Blunder...) on lichess and chess.com once your game is over, with an eval bar. Runs Stockfish locally.",
   "permissions": [
     "offscreen",
