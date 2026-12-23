@@ -1281,14 +1281,12 @@ function ensureIn(el, container) {
 function renderBoardIcon(ctx, board) {
   const r = ctx.result;
   if (!settings.enabled || !settings.boardIcons || !board || !r) { boardIcon.style.display = 'none'; return; }
-  const container = board.overlayParent;
-  ensureIn(boardIcon, container);
-  const { col, row, size } = squareBox(r.to, board, container.clientWidth / 8);
-  const d = Math.round(size * 0.44);
-  Object.assign(boardIcon.style, { display: 'block', width: d + 'px', height: d + 'px',
-    left: (col * size + size - d * 0.72) + 'px', top: (row * size - d * 0.28) + 'px' });
-  const key = r.cls + '|' + d;
-  if (boardIcon.dataset.key !== key) { boardIcon.dataset.key = key; boardIcon.innerHTML = iconSvg(r.cls, d); }
+  ensureIn(boardIcon, board.overlayParent);
+  // in % of the board, so the icon follows when the board is resized
+  const { col, row } = squareBox(r.to, board, 1), d = 0.44;
+  Object.assign(boardIcon.style, { display: 'block', width: `${d * 12.5}%`, height: `${d * 12.5}%`,
+    left: `${(col + 1 - d * 0.72) * 12.5}%`, top: `${(row - d * 0.28) * 12.5}%` });
+  if (boardIcon.dataset.key !== r.cls) { boardIcon.dataset.key = r.cls; boardIcon.innerHTML = iconSvg(r.cls, '100%'); }
   // when there's a line that shows why, clicking the icon plays it
   const why = !!lineData && lineData.at === ctx.fen;
   boardIcon.style.pointerEvents = why ? 'auto' : 'none';
