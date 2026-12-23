@@ -1,5 +1,5 @@
 import { Chess } from 'chess.js';
-import { CLASSES, ORDER, classifyMove, hangingMap, toWhitePov, terminalEval, summarize, whiteWin, gameRating } from './classify.js';
+import { CLASSES, ORDER, classifyMove, hangingMap, lineMoveClass, toWhitePov, terminalEval, summarize, whiteWin, gameRating } from './classify.js';
 import { lichess, chesscom } from './sites.js';
 import { iconSvg } from './icons.js';
 
@@ -793,10 +793,12 @@ function startReplay() {
   replay = { layer, step: -1, timer: 0, at: lineData.at };
   paintLineChips();
   const moves = lineData.moves;
+  const score = evalFor(lineData.fen)?.lines?.[0]?.score;
   const next = () => {
     if (!replay) return;
     const i = ++replay.step;
     if (i >= moves.length) { layer.classList.add('done'); return; } // stays until the user moves on (arrow key, click, ✕ Stop)
+    const fenBefore = chess.fen();
     let mv; try { mv = chess.move({ from: moves[i].uci.slice(0, 2), to: moves[i].uci.slice(2, 4), promotion: moves[i].uci[4] }); } catch { stopReplay(); return; }
     const capSq = mv.flags.includes('e') ? mv.to[0] + mv.from[1] : mv.to;
     const victim = at[capSq];
@@ -812,9 +814,9 @@ function startReplay() {
       const rook = at[rf]; delete at[rf]; if (rook) { place(rook, rt); at[rt] = rook; }
     }
     const mate = chess.isCheckmate();
-    // each move in the line is the engine's best: mark it like chess.com does
+    // each move in the line is the engine's best: mark it like chess.com does (a sacrifice is brilliant)
     const sb = squareBox(mv.to, board, 1);
-    tag.innerHTML = iconSvg('best', 100);
+    tag.innerHTML = iconSvg(lineMoveClass(fenBefore, mv, score), 100);
     tag.firstElementChild?.setAttribute('width', '100%'); tag.firstElementChild?.setAttribute('height', '100%');
     Object.assign(tag.style, { left: `${(sb.col + .67) * 12.5}%`, top: `${(sb.row - .1) * 12.5}%`, display: 'block', transform: 'scale(0)' });
     setTimeout(() => { tag.style.transform = 'scale(1)'; }, 300);

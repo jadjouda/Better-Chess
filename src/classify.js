@@ -101,6 +101,21 @@ export function isSacrifice(fenBefore, move) {
   return given >= 2 && given - captured >= 1;
 }
 
+// A brilliant move is a sound sacrifice: it keeps a playable position without already being won,
+// or it forces mate.
+export function isBrilliant(fenBefore, move, winBefore, winAfter, mating) {
+  return ((winAfter >= 45 && winBefore < 95) || mating) && isSacrifice(fenBefore, move);
+}
+
+// Grade for a move replayed from an engine line. `score` (white POV) is the line's evaluation: every
+// move in it is the engine's best, so it holds throughout and only a sacrifice needs telling apart.
+export function lineMoveClass(fenBefore, move, score) {
+  if (!score) return 'best';
+  const win = winFor(move.color, score);
+  const mating = move.color === 'w' ? score.mate > 0 : score.mate < 0;
+  return isBrilliant(fenBefore, move, win, win, mating) ? 'brilliant' : 'best';
+}
+
 /**
  * Classify one move.
  * before / after: { lines: [{score:{cp|mate} (white POV), pv:[uci...]}], terminal?: {result} }
@@ -123,9 +138,8 @@ export function classifyMove({ fenBefore, move, before, after, prev, prevMove, p
 
   let cls;
   if (isBest || loss < 2) {
-    const sac = isSacrifice(fenBefore, move);
     const mating = (after.lines[0]?.score?.mate ?? 0) !== 0 && winAfter === 100;
-    if (sac && ((winAfter >= 45 && winBefore < 95) || mating)) cls = 'brilliant';
+    if (isBrilliant(fenBefore, move, winBefore, winAfter, mating)) cls = 'brilliant';
     else if (isBest && second && !obviousCapture(fenBefore, move, prevMove) && winBefore - winFor(color, second.score) >= 15 && winAfter >= 25 && winBefore < 97) cls = 'great';
     else cls = isBest ? 'best' : 'excellent';
   } else if (loss < 5) cls = 'good';
