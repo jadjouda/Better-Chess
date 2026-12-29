@@ -24,13 +24,30 @@ function apply(s) {
   if (!style.isConnected) (document.head || document.documentElement).appendChild(style);
 }
 
+// Your own game has a 12-character URL, or your name beside the board. Anything else is someone else's.
+function markWatched() {
+  const main = document.querySelector('main.round');
+  if (!main) return;
+  const me = document.body.dataset.user?.toLowerCase();
+  const mine = /^(?:\/game)?\/\w{12}$/.test(location.pathname) || [...main.querySelectorAll('.ruser a[href^="/@/"]')]
+    .some(a => a.getAttribute('href').slice(3).toLowerCase() === me);
+  main.classList.toggle('mr-watch', !mine);
+}
+
+// add() rewrites <html class> even when the class is already there, and this runs every second
+function showLogo() {
+  const c = document.documentElement.classList;
+  if (!c.contains('mr-logo-ok')) c.add('mr-logo-ok');
+}
+
 // lichess: line the pinned logo up with the top edge of the board.
 function alignLogo() {
+  markWatched();
   const h = document.querySelector('header#top');
   const t = h?.querySelector('.site-title');
-  const b = document.querySelector('main.round .cg-wrap, main.puzzle .cg-wrap') || document.querySelector('.cg-wrap');
+  const b = document.querySelector('main.round:not(.tv-single, .mr-watch) .cg-wrap');
   if (!h || !t || !b) return;
-  if (getComputedStyle(h).position !== 'fixed') { h.style.removeProperty('top'); h.style.removeProperty('left'); document.documentElement.classList.add('mr-logo-ok'); return; }
+  if (getComputedStyle(h).position !== 'fixed') { h.style.removeProperty('top'); h.style.removeProperty('left'); showLogo(); return; }
   const cur = parseFloat(getComputedStyle(h).top) || 0;
   const delta = b.getBoundingClientRect().top - t.getBoundingClientRect().top;
   if (Math.abs(delta) > 0.5) h.style.setProperty('top', Math.max(0, cur + delta) + 'px', 'important');
@@ -52,7 +69,7 @@ function alignLogo() {
   st.setProperty('--mr-edge', EDGE + 'px');
   st.setProperty('--mr-chat-t', top + 'px');
   st.setProperty('--mr-chat-h', Math.max(0, br.bottom - top) + 'px');
-  if (b.getBoundingClientRect().height > 50) document.documentElement.classList.add('mr-logo-ok'); // show it only once in place
+  if (b.getBoundingClientRect().height > 50) showLogo(); // show it only once in place
 }
 // keep lining up every frame while the page settles (first ~4s), so the logo appears already in place
 function settle(fn) {
@@ -62,7 +79,7 @@ function settle(fn) {
 }
 if (host === 'lichess') {
   settle(alignLogo);
-  setTimeout(() => document.documentElement.classList.add('mr-logo-ok'), 4000); // never leave it hidden
+  setTimeout(showLogo, 4000); // never leave it hidden
   addEventListener('load', alignLogo);
   addEventListener('resize', () => requestAnimationFrame(alignLogo));
   setInterval(alignLogo, 1000);

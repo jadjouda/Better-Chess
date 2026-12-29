@@ -1,7 +1,9 @@
 // What Focus mode can hide. Each item lists CSS selectors per site.
 const BOARD_CC = 'body:has(#board-layout-main)';
 // lichess's analysis board (main.analyse) is left exactly as lichess makes it: no item may touch it
-const BOARD_LI = 'body:has(main.round, main.puzzle)';
+// lichess layout: only a game you play, never puzzles, TV or someone else's game
+const GAME_LI = 'main.round:not(.tv-single, .mr-watch)';
+const BOARD_LI = `body:has(${GAME_LI})`;
 const NOT_AN = 'body:not(:has(main.analyse))';
 
 export const FOCUS_ITEMS = [
@@ -29,34 +31,34 @@ ${BOARD_LI} header#top { position: fixed !important; top: 0; left: 0; width: aut
   left: max(48px, calc((100vw - var(--mrb) - 420px) / 4)) !important; top: 14px !important;
   translate: -50% 0; opacity: .85; transition: opacity .15s; }
 ${BOARD_LI} header#top .site-title { padding: 0 !important; margin: 0 !important; transform: none !important; display: flex !important; align-items: center !important; gap: 14px; line-height: 1; }
-${BOARD_LI} header#top .site-title .site-name { display: block !important; font-size: 46px !important; line-height: 1 !important; margin: 0 !important; }
+${BOARD_LI} header#top .site-title .site-name { display: block !important; font-size: min(46px, calc(var(--mr-chat-w, 320px) * .14)) !important; line-height: 1 !important; margin: 0 !important; }
 html:not(.mr-logo-ok) ${BOARD_LI} header#top .site-title { visibility: hidden !important; }
-${BOARD_LI} header#top .site-title .site-icon { display: block !important; font-size: 58px !important; line-height: 1; }
+${BOARD_LI} header#top .site-title .site-icon { display: block !important; font-size: min(58px, calc(var(--mr-chat-w, 320px) * .18)) !important; line-height: 1; }
 ${BOARD_LI} header#top:hover { opacity: 1; }` } },
   { key: 'ccfocus', label: 'Big centred board', css: { chesscom: '#mr-none' } },
   { key: 'layout', label: 'Big centred board', css: {
-      lichess: 'main.round .round__underchat, main.round .round__underboard' },
+      lichess: `${GAME_LI} .round__underchat, ${GAME_LI} .round__underboard` },
     // a board as big as the window allows, centred, with the review (or the clocks) beside it;
     // the chat (when shown) sits in the space on the left
     extra: { lichess: `
-#main-wrap:has(main.round) { --mrb: min(calc(100vh - 96px), calc(100vw - 520px)); padding-top: 28px; }
-main.round { grid-template-columns: minmax(0, 416px) auto 0 !important; justify-content: center !important; column-gap: 0 !important; grid-template-rows: auto !important; grid-template-areas: "side app ." !important; }
-main.round .round__app { grid-template-columns: var(--mrb) 400px !important; column-gap: 16px; }
-main.round aside.round__side { grid-area: side !important; position: fixed !important; left: var(--mr-edge, 16px); top: var(--mr-chat-t, 108px); width: var(--mr-chat-w, 320px) !important;
+#main-wrap:has(${GAME_LI}) { --mrb: min(calc(100vh - 96px), calc(100vw - 520px)); padding-top: 28px; }
+${GAME_LI} { grid-template-columns: minmax(0, 416px) auto 0 !important; justify-content: center !important; column-gap: 0 !important; grid-template-rows: auto !important; grid-template-areas: "side app ." !important; }
+${GAME_LI} .round__app { grid-template-columns: var(--mrb) 400px !important; column-gap: 16px; }
+${GAME_LI} aside.round__side { grid-area: side !important; position: fixed !important; left: var(--mr-edge, 16px); top: var(--mr-chat-t, 108px); width: var(--mr-chat-w, 320px) !important;
   height: var(--mr-chat-h, 520px); max-height: none !important; margin: 0 !important; display: flex; flex-direction: column; z-index: 1; }
-main.round aside.round__side .mchat { background: #262421; border-radius: 8px; overflow: hidden; box-shadow: none !important; }
-main.round aside.round__side .mchat__tabs { background: #1f1d1b; border: 0 !important; }
-main.round aside.round__side .mchat__content { background: transparent !important; }
-main.round aside.round__side .mchat__say { margin: 8px 10px 0 !important; width: calc(100% - 20px) !important; border-radius: 6px !important; box-sizing: border-box; }
-main.round aside.round__side .mchat__presets { display: flex !important; gap: 6px !important; padding: 8px 10px 10px !important; border: 0 !important; }
-main.round aside.round__side .mchat__presets > * { flex: 1 1 0; border: 0 !important; border-radius: 6px; background: #3c3a38; padding: 7px 0 !important; text-align: center; cursor: pointer; }
-main.round aside.round__side .mchat__presets > *:hover { background: #4a4846; }
-main.round aside.round__side .game__meta { display: none !important; }
-main.round aside.round__side .mchat { flex: 1 1 auto; min-height: 0; }` } },
+${GAME_LI} aside.round__side .mchat { background: #262421; border-radius: 8px; overflow: hidden; box-shadow: none !important; }
+${GAME_LI} aside.round__side .mchat__tabs { background: #1f1d1b; border: 0 !important; }
+${GAME_LI} aside.round__side .mchat__content { background: transparent !important; }
+${GAME_LI} aside.round__side .mchat__say { margin: 8px 10px 0 !important; width: calc(100% - 20px) !important; border-radius: 6px !important; box-sizing: border-box; }
+${GAME_LI} aside.round__side .mchat__presets { display: flex !important; gap: 6px !important; padding: 8px 10px 10px !important; border: 0 !important; }
+${GAME_LI} aside.round__side .mchat__presets > * { flex: 1 1 0; border: 0 !important; border-radius: 6px; background: #3c3a38; padding: 7px 0 !important; text-align: center; cursor: pointer; }
+${GAME_LI} aside.round__side .mchat__presets > *:hover { background: #4a4846; }
+${GAME_LI} aside.round__side .game__meta { display: none !important; }
+${GAME_LI} aside.round__side .mchat { flex: 1 1 auto; min-height: 0; }` } },
   { key: 'avatars', show: true, label: 'Player pictures', css: { chesscom: `${BOARD_CC} .player-avatar` } },
-  { key: 'ratings', show: true, label: 'Player ratings', css: { chesscom: `${BOARD_CC} .player-tagline [class*="user-rating"]`, lichess: 'main.round .ruser rating' } },
+  { key: 'ratings', show: true, label: 'Player ratings', css: { chesscom: `${BOARD_CC} .player-tagline [class*="user-rating"]`, lichess: `${GAME_LI} .ruser rating` } },
   { key: 'flags', show: true, label: 'Flags & badges', css: {
-      lichess: 'main.round .ruser .uflair, main.round .ruser img.flag, main.round .ruser .line',
+      lichess: `${GAME_LI} .ruser .uflair, ${GAME_LI} .ruser img.flag, ${GAME_LI} .ruser .line`,
       // careful: the name block itself has "badge" in its class list, so only match inside/beside it
       chesscom: [' .player-tagline .cc-country-flag-component', ' .player-tagline [class*="flair"]',
         ' .player-tagline .cc-user-block-component > [class*="badge"]',
