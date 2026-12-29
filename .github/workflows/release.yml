@@ -1,0 +1,33 @@
+# Publishes better-chess.zip as a release whenever static/manifest.json has a version with no release yet.
+name: Release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build and publish
+        run: |
+          tag="v$(jq -r .version static/manifest.json)"
+          if gh release view "$tag" >/dev/null 2>&1; then echo "$tag is already released"; exit 0; fi
+          npm ci
+          npm run build
+          (cd dist && zip -qr ../better-chess.zip .)
+          {
+            git log -1 --format=%B | grep -vE '^(Co-Authored-By|Claude-Session):'
+            echo "To update: download better-chess.zip below, unzip it over your current folder, open chrome://extensions and press the reload arrow on Better Chess."
+            echo
+            echo "Not affiliated with chess.com or lichess."
+          } > notes.md
+          gh release create "$tag" better-chess.zip --target "$GITHUB_SHA" --title "Better Chess $tag" --notes-file notes.md
